@@ -35,14 +35,14 @@ h2 small{font-weight:600;color:#666;font-size:14px}
 button.card{border-color:#444}
 button.card:active:not(:disabled){transform:scale(.97)}
 button.card.dim{opacity:.35}
-.badge{position:absolute;right:6px;top:4px;font-size:26px;font-weight:900;line-height:1;background:rgba(255,255,255,.92);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.badge{position:absolute;right:6px;top:4px;font-size:30px;font-weight:900;line-height:1;background:rgba(255,255,255,.92);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
 .card.rv.f{border-color:var(--green);box-shadow:0 0 0 3px #1b7f3b33}.card.rv.n{border-color:var(--red);box-shadow:0 0 0 3px #b3261e33}
 .big{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:20px;font-weight:800;margin-top:18px}
 .big:disabled{background:#b9b9b9}
 .big.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 .ans{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .ans button{min-height:50px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:26px;font-weight:900;line-height:1}
-.ans .a1{color:var(--green)}.ans .a0{color:var(--red)}
+.ans .a1{color:var(--green);font-size:40px;line-height:.7;padding-bottom:6px}.ans .a0{color:var(--red)}
 .ans button.on.a1{background:var(--green);border-color:var(--green);color:#fff}
 .ans button.on.a0{background:var(--red);border-color:var(--red);color:#fff}
 .clues{display:flex;flex-wrap:wrap;gap:8px}
@@ -182,7 +182,7 @@ function renderResult(r){
    `<p class="come">${hasNext?`Come back tomorrow for #${next}.`:`That was the last puzzle of the test. Thank you!`}</p>`+
    (st>=2?`<p class="streak">${st} days in a row</p>`:'')+
    `<h2>Your answers <small>● right ✕ missed</small></h2><div class="row r3">`+
-   P.exam.map((e,i)=>`<div class="cw"><div class="card rv ${e.f?'f':'n'}">${cardSvg(e.s,P.fold)}</div><div class="rv2 ${r.hits[i]?'fit':'non'}">${r.hits[i]?'● right':'✕ missed'}</div></div>`).join('')+`</div>`;
+   P.exam.map((e,i)=>`<div class="cw"><div class="card rv ${r.hits[i]?'f':'n'}">${cardSvg(e.s,P.fold)}</div><div class="rv2 ${r.hits[i]?'fit':'non'}">${r.hits[i]?'● right':'✕ missed'}</div></div>`).join('')+`</div>`;
   $('#share').onclick=()=>doShare(shareText(r));
 }
 function renderEnd(){
