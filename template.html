@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaf0">
+<meta name="robots" content="noindex">
+<title>Secret Rule</title>
+<meta property="og:title" content="Secret Rule">
+<meta property="og:description" content="One hidden rule. One minute. Can you crack it?">
+<style>
+:root{--ink:#1a1a1a;--bg:#fffaf0;--card:#fff;--line:#d9d2c3;--green:#1b7f3b;--red:#b3261e;--blue:#2457d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+h1{font-size:26px;letter-spacing:.06em;margin:4px 0 0}
+.top{display:flex;align-items:baseline;justify-content:space-between}
+.day{font-weight:700;color:#666}
+.line{font-size:17px;line-height:1.35;margin:8px 0 12px}
+.legend{display:flex;gap:10px;margin:0 0 6px}
+.legend .lg{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 10px;font-weight:700;font-size:15px}
+.lg .mk{font-size:24px;line-height:1;animation:pop 2s ease-in-out infinite}
+.lg.n .mk{animation-delay:1s}
+.lg svg{width:34px;height:34px;flex:none}
+@keyframes pop{0%,45%,100%{transform:scale(1)}15%{transform:scale(1.45)}}
+.fit{color:var(--green)}.non{color:var(--red)}
+h2{font-size:17px;margin:20px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:600;color:#666;font-size:14px}
+.row{display:grid;gap:10px}.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}
+.cw{display:flex;flex-direction:column;align-items:stretch}
+.card{position:relative;background:var(--card);border:2px solid #444;border-radius:12px;aspect-ratio:1;width:100%;padding:0;display:block}
+.card svg{display:block;width:100%;height:100%}
+.cap{text-align:center;font-weight:800;font-size:16px;margin-top:4px;min-height:22px}
+button.card{border-color:#444}
+button.card:active:not(:disabled){transform:scale(.97)}
+button.card.dim{opacity:.35}
+.badge{position:absolute;right:6px;top:4px;font-size:26px;font-weight:900;line-height:1;background:rgba(255,255,255,.92);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.card.rv.f{border-color:var(--green);box-shadow:0 0 0 3px #1b7f3b33}.card.rv.n{border-color:var(--red);box-shadow:0 0 0 3px #b3261e33}
+.big{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:20px;font-weight:800;margin-top:18px}
+.big:disabled{background:#b9b9b9}
+.big.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.ans button{min-height:50px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:26px;font-weight:900;line-height:1}
+.ans .a1{color:var(--green)}.ans .a0{color:var(--red)}
+.ans button.on.a1{background:var(--green);border-color:var(--green);color:#fff}
+.ans button.on.a0{background:var(--red);border-color:var(--red);color:#fff}
+.clues{display:flex;flex-wrap:wrap;gap:8px}
+.clues .cw{width:calc((100% - 32px)/5)}
+.clues .card{border-radius:8px;border-width:1.5px}
+.clues .badge{width:20px;height:20px;font-size:15px;right:2px;top:2px}
+.score{font-size:64px;font-weight:900;text-align:center;margin:6px 0 0;line-height:1}
+.marks{font-size:30px;text-align:center;letter-spacing:.14em;margin:6px 0}
+.sub{text-align:center;color:#555;font-size:17px;margin:0}
+.rulebox{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px 16px;margin:16px 0 0;text-align:center}
+.rulebox b{display:block;font-size:13px;letter-spacing:.1em;color:#666;margin-bottom:4px}
+.rulebox span{font-size:21px;font-weight:800;line-height:1.25}
+.come{text-align:center;font-size:18px;font-weight:700;margin:16px 0 4px}
+.streak{text-align:center;color:#555;margin:2px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.hint{color:#666;font-size:14px;text-align:center;margin-top:12px}
+.rv2{font-size:13px;font-weight:800;text-align:center;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast">Copied!</div>
+<script>
+const PUZZLES=/*PUZZLES*/[];
+const START=[2026,12,11];            // day #1 (today when this test was built)
+const LS='secretRuleTest1';
+const $=s=>document.querySelector(s);
+const app=$('#app');
+
+function dayNum(){
+  const q=new URLSearchParams(location.search).get('day');
+  if(q&&/^\d+$/.test(q)) return Math.max(1,parseInt(q,10));
+  const n=new Date();
+  const t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());
+  return Math.max(1,Math.round((t-Date.UTC(START[0],START[1]-1,START[2]))/864e5)+1);
+}
+function load(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+let S=load(); S.res=S.res||{}; S.prog=S.prog||{};
+const DAY=dayNum();
+const P=PUZZLES[DAY-1];
+
+function shapeSvg(s,i){
+  const [k,solid,x,y,d]=s, fill=solid?'#1a1a1a':'#fff', sw=Math.max(2,d*.075);
+  const a=`fill="${fill}" stroke="#1a1a1a" stroke-width="${sw}" stroke-linejoin="miter"`;
+  if(k==='c') return `<circle cx="${x}" cy="${y}" r="${d/2}" ${a}/>`;
+  if(k==='s'){const q=d*.9;return `<rect x="${x-q/2}" y="${y-q/2}" width="${q}" height="${q}" ${a}/>`}
+  const w=d*1.08;
+  return `<polygon points="${x},${y-w*.52} ${x-w*.56},${y+w*.42} ${x+w*.56},${y+w*.42}" ${a}/>`;
+}
+function cardSvg(shapes,fold){
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${fold?'<line x1="50" y1="6" x2="50" y2="94" stroke="#999" stroke-width="1.6" stroke-dasharray="4 4"/>':''}${shapes.map(shapeSvg).join('')}</svg>`;
+}
+const MK=f=>f?'●':'✕';
+function mini(shapes){return `<svg viewBox="0 0 100 100">${shapes.map(shapeSvg).join('')}</svg>`}
+
+function head(){
+  return `<div class="top"><h1>SECRET RULE</h1><div class="day">#${DAY}</div></div>`;
+}
+function legend(){
+  return `<div class="legend"><div class="lg f"><span class="mk fit">●</span><span class="fit">fits</span></div><div class="lg n"><span class="mk non">✕</span><span class="non">doesn't fit</span></div></div>`;
+}
+function getProg(){return S.prog[DAY]=S.prog[DAY]||{tested:[],exam:{},phase:'play'}}
+
+function render(){
+  if(!P){return renderEnd()}
+  const r=S.res[DAY];
+  if(r) return renderResult(r);
+  const pg=getProg();
+  if(pg.phase==='exam') return renderExam(pg);
+  renderPlay(pg);
+}
+
+function renderPlay(pg){
+  const left=5-pg.tested.length;
+  const starters=[[P.fit,1],[P.non,0]];
+  app.innerHTML=head()+
+   `<p class="line">A secret rule decides which cards <b class="fit">fit ●</b>. Tap up to 5 cards to test them, then guess.</p>`+
+   `<h2>Starter cards</h2><div class="row r2">`+
+   starters.map(([sh,f])=>`<div class="cw"><div class="card rv ${f?'f':'n'}">${cardSvg(sh,P.fold)}</div><div class="cap ${f?'fit':'non'}">${f?'● fits':"✕ doesn't fit"}</div></div>`).join('')+
+   `</div><h2>Test cards <small>${pg.tested.length} of 5 used</small></h2><div class="row r3">`+
+   P.gal.map(g=>{const t=pg.tested.includes(g.id);const dim=!t&&left<=0;
+     return `<div class="cw"><button class="card ${t?'rv '+(g.f?'f':'n'):''} ${dim?'dim':''}" data-g="${g.id}" ${dim?'disabled':''} aria-label="Test this card">${cardSvg(g.s,P.fold)}${t?`<span class="badge ${g.f?'fit':'non'}">${MK(g.f)}</span>`:''}</button></div>`}).join('')+
+   `</div><button class="big" id="go">I'm ready: take the exam</button>`+
+   `<p class="hint">One puzzle a day. Takes about a minute.</p>`;
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.g; if(pg.tested.includes(id)||pg.tested.length>=5) return;
+    pg.tested.push(id); save(); renderPlay(pg);
+  });
+  $('#go').onclick=()=>{pg.phase='exam';save();window.scrollTo(0,0);render()};
+}
+
+function clueStrip(pg){
+  const items=[[P.fit,1],[P.non,0],...P.gal.filter(g=>pg.tested.includes(g.id)).map(g=>[g.s,g.f])];
+  return `<div class="clues">`+items.map(([sh,f])=>`<div class="cw"><div class="card rv ${f?'f':'n'}">${cardSvg(sh,P.fold)}<span class="badge ${f?'fit':'non'}">${MK(f)}</span></div></div>`).join('')+`</div>`;
+}
+function renderExam(pg){
+  const done=P.exam.every(e=>pg.exam[e.L]!==undefined);
+  app.innerHTML=head()+
+   `<p class="line">Your clues. Now guess: does each card <b class="fit">fit ●</b> or <b class="non">not ✕</b>?</p>`+clueStrip(pg)+
+   `<h2>Exam <small>${Object.keys(pg.exam).length} of 6 answered</small></h2><div class="row r2">`+
+   P.exam.map(e=>{const v=pg.exam[e.L];
+     return `<div class="cw"><div class="card">${cardSvg(e.s,P.fold)}</div><div class="ans">
+       <button class="a1 ${v===1?'on':''}" data-e="${e.L}" data-v="1" aria-label="fits">●</button>
+       <button class="a0 ${v===0?'on':''}" data-e="${e.L}" data-v="0" aria-label="doesn't fit">✕</button></div></div>`}).join('')+
+   `</div><button class="big" id="fin" ${done?'':'disabled'}>See my result</button>`+
+   `<button class="big alt" id="back" style="min-height:48px;font-size:16px">Back to more tests (${5-pg.tested.length} left)</button>`;
+  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{pg.exam[b.dataset.e]=+b.dataset.v;save();const y=window.scrollY;renderExam(pg);window.scrollTo(0,y)});
+  $('#back').onclick=()=>{pg.phase='play';save();window.scrollTo(0,0);render()};
+  $('#fin').onclick=()=>{
+    const hits=P.exam.map(e=>pg.exam[e.L]===e.f?1:0);
+    S.res[DAY]={score:hits.reduce((a,b)=>a+b,0),tests:pg.tested.length,hits,ans:P.exam.map(e=>pg.exam[e.L]),at:Date.now()};
+    save();window.scrollTo(0,0);render();
+  };
+}
+
+function streak(){
+  let n=0,d=DAY; if(!S.res[d]) d--;
+  while(d>=1&&S.res[d]){n++;d--}
+  return n;
+}
+function shareText(r){
+  const marks=r.hits.map(h=>h?'●':'✕').join('');
+  const url=location.origin+location.pathname;
+  return `Secret Rule #${DAY} ${marks} ${r.score}/6 · ${r.tests} ${r.tests===1?'test':'tests'}\n${url}`;
+}
+function renderResult(r){
+  const marks=r.hits.map(h=>`<span class="${h?'fit':'non'}">${h?'●':'✕'}</span>`).join('');
+  const st=streak();
+  const next=DAY+1, hasNext=!!PUZZLES[next-1];
+  app.innerHTML=head()+
+   `<div class="score">${r.score}/6</div><div class="marks">${marks}</div>`+
+   `<p class="sub">${r.tests} ${r.tests===1?'test':'tests'} used</p>`+
+   `<div class="rulebox"><b>THE SECRET RULE</b><span>${P.rule}</span></div>`+
+   `<button class="big" id="share">Share my result</button>`+
+   `<p class="come">${hasNext?`Come back tomorrow for #${next}.`:`That was the last puzzle of the test. Thank you!`}</p>`+
+   (st>=2?`<p class="streak">${st} days in a row</p>`:'')+
+   `<h2>Your answers <small>● right ✕ missed</small></h2><div class="row r3">`+
+   P.exam.map((e,i)=>`<div class="cw"><div class="card rv ${e.f?'f':'n'}">${cardSvg(e.s,P.fold)}</div><div class="rv2 ${r.hits[i]?'fit':'non'}">${r.hits[i]?'● right':'✕ missed'}</div></div>`).join('')+`</div>`;
+  $('#share').onclick=()=>doShare(shareText(r));
+}
+function renderEnd(){
+  const done=Object.keys(S.res).length;
+  app.innerHTML=head().replace(`#${DAY}`,'')+`<p class="line">That's the end of the test week. Thank you for playing!</p><p class="sub">You finished ${done} of ${PUZZLES.length} puzzles.</p>`;
+}
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+async function doShare(text){
+  const url=location.origin+location.pathname;
+  if(navigator.share){
+    try{await navigator.share({text:text.replace('\n'+url,''),url});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(text);toast('Copied! Paste it in a text.');return}catch(e){}
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('Copied! Paste it in a text.')}catch(e){toast('Press and hold to copy')}ta.remove();
+}
+render();
+</script>
+</body>
+</html>
